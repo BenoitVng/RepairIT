@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using RepairIT.RepairService.Configuration;
 using RepairIT.RepairService.Data;
+using RepairIT.RepairService.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 // Contrôleurs de l'API et Swagger pour tester les routes
@@ -12,6 +13,8 @@ builder.Services.Configure<ServiceInfoOptions>(builder.Configuration.GetSection(
 builder.Services.Configure<DatabaseOptions>(builder.Configuration.GetSection(DatabaseOptions.Section));
 // Base PostgreSQL du service réparation, avec les clients et les réparations
 builder.Services.AddDbContext<RepairDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("RepairDb")));
+// Injection de dépendances : un service par requête HTTP
+builder.Services.AddScoped<IClientService, ClientService>();
 builder.Services.AddScoped<RepairDbInitializer>();
 
 var app = builder.Build();
