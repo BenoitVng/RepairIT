@@ -8,7 +8,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.Configure<DatabaseOptions>(builder.Configuration.GetSection(DatabaseOptions.Section));
-builder.Services.AddDbContext<CatalogDbContext>(options => options.UseSqlite(builder.Configuration.GetConnectionString("CatalogDb")));
+builder.Services.AddDbContext<CatalogDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("CatalogDb")));
 builder.Services.AddScoped<IOrdinateurService, OrdinateurService>();
 builder.Services.AddScoped<CatalogDbInitializer>();
 
