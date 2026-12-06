@@ -5,6 +5,7 @@ using RepairIT.UserService.Data;
 
 namespace RepairIT.UserService.Services;
 
+// Accès à la base pour les utilisateurs
 public class UtilisateurService : IUtilisateurService
 {
     private readonly UserDbContext _context;
@@ -28,6 +29,7 @@ public class UtilisateurService : IUtilisateurService
 
     public async Task<Utilisateur?> CreerAsync(UtilisateurRequest request)
     {
+        // L'email est mis en minuscules pour éviter les doublons écrits différemment
         var email = request.Email.Trim().ToLower();
         if (await _context.Utilisateurs.AnyAsync(u => u.Email == email))
         {
@@ -41,6 +43,7 @@ public class UtilisateurService : IUtilisateurService
             Email = email,
             Role = request.Role,
             EstActif = true,
+            // Valeur par défaut tant que Keycloak n'est pas branché
             UserKeycloak = Utilisateur.UserKeycloakParDefaut,
             DateCreation = DateTime.UtcNow
         };

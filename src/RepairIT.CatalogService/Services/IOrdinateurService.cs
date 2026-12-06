@@ -3,6 +3,7 @@ using RepairIT.Shared.Models;
 
 namespace RepairIT.CatalogService.Services;
 
+// Interface utilisée par le contrôleur, ce qui permet de la simuler avec Moq dans les tests
 public interface IOrdinateurService
 {
     Task<List<Ordinateur>> ListerAsync();

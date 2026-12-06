@@ -2,8 +2,10 @@ using RepairIT.Shared.Enums;
 
 namespace RepairIT.Shared.Models;
 
+// Utilisateur de l'application, aucun mot de passe n'est stocké ici
 public class Utilisateur
 {
+    // Valeur mise à la création, en attendant le lien avec Keycloak
     public const string UserKeycloakParDefaut = "non-configure";
     public int Id { get; set; }
     public string UserKeycloak { get; set; } = UserKeycloakParDefaut;

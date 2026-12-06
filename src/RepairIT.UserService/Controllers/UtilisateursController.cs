@@ -7,6 +7,7 @@ namespace RepairIT.UserService.Controllers;
 
 [ApiController]
 [Route("api/utilisateurs")]
+// Routes des utilisateurs, la logique est dans UtilisateurService
 public class UtilisateursController : ControllerBase
 {
     private readonly IUtilisateurService _service;
@@ -18,6 +19,7 @@ public class UtilisateursController : ControllerBase
         _logger = logger;
     }
 
+    // Renvoie tous les utilisateurs
     [HttpGet]
     public async Task<ActionResult<List<Utilisateur>>> Lister()
     {
@@ -25,6 +27,7 @@ public class UtilisateursController : ControllerBase
         return Ok(await _service.ListerAsync());
     }
 
+    // Renvoie un utilisateur, ou 404 s'il n'existe pas
     [HttpGet("{id:int}")]
     public async Task<ActionResult<Utilisateur>> TrouverParId(int id)
     {
@@ -36,6 +39,7 @@ public class UtilisateursController : ControllerBase
         return Ok(utilisateur);
     }
 
+    // Crée un utilisateur, 409 si l'email est déjà pris
     [HttpPost]
     public async Task<ActionResult<Utilisateur>> Creer([FromBody] UtilisateurRequest request)
     {

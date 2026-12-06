@@ -3,6 +3,7 @@ using RepairIT.Shared.Models;
 
 namespace RepairIT.CatalogService.Data;
 
+// Ordinateurs de démonstration insérés au premier démarrage
 public static class CatalogSeedData
 {
     public static List<Ordinateur> Ordinateurs()

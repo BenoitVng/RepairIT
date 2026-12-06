@@ -4,6 +4,7 @@ using RepairIT.UserService.Configuration;
 
 namespace RepairIT.UserService.Data;
 
+// Prépare la base au lancement du service
 public class UserDbInitializer
 {
     private readonly UserDbContext _context;
@@ -25,6 +26,7 @@ public class UserDbInitializer
             _logger.LogInformation("Initialisation des données désactivée par la configuration.");
             return;
         }
+        // On ne remet pas les données de démo si la table contient déjà quelque chose
         if (_context.Utilisateurs.Any())
         {
             _logger.LogInformation("La base contient déjà des utilisateurs, aucune donnée ajoutée.");
@@ -37,6 +39,7 @@ public class UserDbInitializer
 
     private void CreerBase()
     {
+        // Migrate pour PostgreSQL, EnsureCreated pour la base en mémoire des tests
         if (_context.Database.IsRelational())
         {
             _context.Database.Migrate();

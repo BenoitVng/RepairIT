@@ -3,6 +3,7 @@ using RepairIT.Shared.Enums;
 
 namespace RepairIT.Shared.Dtos;
 
+// Données envoyées pour créer un utilisateur
 public class UtilisateurRequest
 {
     [Required(ErrorMessage = "Le nom est obligatoire.")]

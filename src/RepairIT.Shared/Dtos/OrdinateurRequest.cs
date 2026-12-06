@@ -3,6 +3,7 @@ using RepairIT.Shared.Enums;
 
 namespace RepairIT.Shared.Dtos;
 
+// Données envoyées par le client pour créer ou modifier un ordinateur, sans Id ni date
 public class OrdinateurRequest
 {
     [Required(ErrorMessage = "La marque est obligatoire.")]
