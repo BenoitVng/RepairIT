@@ -2,15 +2,20 @@
 
 Application de gestion d'un prestataire de **vente et de réparation d'ordinateurs**, développée en microservices avec ASP.NET Core, Blazor WebAssembly et Entity Framework Core (projet ALTN71 – EFREI 2026-2027).
 
-> **Version actuelle : V1 – Catalogue informatique**
-> Elle contient le squelette de l'application et les premiers microservices : CRUD des ordinateurs, création des utilisateurs, EF Core avec SQLite, initialisation de la base et tests unitaires.
+## Membres du groupe
+
+- Benoit VONG A LAU
+- Jérôme TRAN
+
+> **Version actuelle : V2 – Clients et réparations**
+> Le service réparation est opérationnel : gestion des clients (ajout, modification, export) et des réparations (enregistrement, clôture, archivage). Toutes les bases passent de SQLite à PostgreSQL.
 
 ---
 
 ## Sommaire
 1. [Architecture](#architecture)
 2. [Lancement](#lancement)
-3. [Contenu de la V1](#contenu-de-la-v1)
+3. [Contenu de la V2](#contenu-de-la-v2)
 4. [API REST](#api-rest)
 5. [Modèles de base de données](#modèles-de-base-de-données)
 6. [Choix techniques](#choix-techniques)
@@ -24,65 +29,75 @@ Application de gestion d'un prestataire de **vente et de réparation d'ordinateu
 ```
 RepairIT/
 ├── RepairIT.sln
-├── start-all.bat                         Lance tous les projets en une fois
+├── docker-compose.yml                    Conteneur PostgreSQL (port 5432)
+├── start-all.bat                         Lance PostgreSQL puis tous les projets
 ├── run-tests.bat                         Tests + couverture de code
 ├── src/
 │   ├── RepairIT.Shared/                  Bibliothèque partagée : entités, énumérations, DTO
-│   ├── RepairIT.CatalogService/          Web API – catalogue d'ordinateurs (SQLite catalog.db)
-│   ├── RepairIT.UserService/             Web API – utilisateurs            (SQLite users.db)
-│   ├── RepairIT.RepairService/           Web API – réparations     (squelette, V2)
+│   ├── RepairIT.CatalogService/          Web API – catalogue d'ordinateurs   (base repairit_catalog)
+│   ├── RepairIT.UserService/             Web API – utilisateurs              (base repairit_users)
+│   ├── RepairIT.RepairService/           Web API – clients et réparations    (base repairit_repairs)
 │   ├── RepairIT.SalesService/            Web API – ventes          (squelette, V3)
 │   ├── RepairIT.AuthentificationService/ Web API – Keycloak        (squelette, V5)
 │   ├── RepairIT.Gateway/                 Passerelle                (squelette, V4)
 │   └── RepairIT.Client/                  Front Blazor WebAssembly
 └── tests/
     ├── RepairIT.CatalogService.Tests/    xUnit + Moq + EF Core InMemory
-    └── RepairIT.UserService.Tests/       xUnit + Moq + EF Core InMemory
+    ├── RepairIT.UserService.Tests/       xUnit + Moq + EF Core InMemory
+    └── RepairIT.RepairService.Tests/     xUnit + Moq + EF Core InMemory
 ```
 
-| Projet | Type | Port | Rôle en V1 |
+| Projet | Type | Port | Rôle en V2 |
 |---|---|---|---|
 | RepairIT.Client | Blazor WASM | **5000** | Squelette de l'interface : thème, menu, pages |
 | RepairIT.Gateway | Web | 5100 | Squelette (configuration prévue en V4) |
 | RepairIT.CatalogService | Web API | 5101 | CRUD des ordinateurs |
 | RepairIT.UserService | Web API | 5102 | Création et consultation des utilisateurs |
-| RepairIT.RepairService | Web API | 5103 | Squelette (`GET /api/health`) |
+| RepairIT.RepairService | Web API | 5103 | **Clients et réparations** |
 | RepairIT.SalesService | Web API | 5104 | Squelette (`GET /api/health`) |
 | RepairIT.AuthentificationService | Web API | 5105 | Squelette (`GET /api/health`) |
+| PostgreSQL (Docker) | Base de données | 5432 | Une base par microservice |
 | RepairIT.Shared | classlib | – | Modèles communs |
 
 ## Lancement
 
-Prérequis : **SDK .NET 10**.
+Prérequis : **SDK .NET 10** et **Docker Desktop** démarré.
 
 ```bat
 start-all.bat
 ```
 
-Le script compile la solution, puis ouvre une fenêtre par projet. Ensuite :
+Le script :
+1. démarre le conteneur PostgreSQL (`docker compose up -d`) et attend qu'il soit prêt ;
+2. compile la solution ;
+3. ouvre une fenêtre par projet.
 
-- Interface : http://localhost:5000 (administration : http://localhost:5000/admin)
+Ensuite :
+- Interface : http://localhost:5000
 - Swagger des APIs : http://localhost:5101/swagger à http://localhost:5105/swagger
 
-Pour lancer un seul projet : `dotnet run --project src/RepairIT.CatalogService`.
+Pour lancer seulement la base : `docker compose up -d`. Pour un seul projet : `dotnet run --project src/RepairIT.RepairService`.
 
-Les bases SQLite sont **créées automatiquement au démarrage** (migrations EF Core) puis remplies avec des données de démonstration : 8 ordinateurs, 1 administrateur et 4 gestionnaires. Pour repartir de zéro, il suffit de supprimer `catalog.db` ou `users.db`.
+Au démarrage, chaque service **crée sa base et applique ses migrations EF Core**, puis ajoute des données de démonstration si les tables sont vides : 8 ordinateurs, 1 administrateur et 4 gestionnaires, 4 clients et 3 réparations. Pour repartir de zéro : `docker compose down -v`, qui supprime le volume de données.
 
-## Contenu de la V1
+Identifiants PostgreSQL (développement uniquement) : utilisateur `repairit`, mot de passe `repairit`.
 
-| Attendu (énoncé V1) | Réalisation |
+## Contenu de la V2
+
+| Attendu (énoncé V2) | Réalisation |
 |---|---|
-| Création de la solution | `RepairIT.sln` |
-| Création des différents projets (front et APIs) | Client Blazor, 5 Web APIs, Gateway, Shared, 2 projets de tests |
-| CRUD Ordinateurs | `RepairIT.CatalogService` – `/api/ordinateurs` |
-| Gestion des utilisateurs (création, valeur par défaut pour Keycloak) | `RepairIT.UserService` – `/api/utilisateurs`, `UserKeycloak = "non-configure"` |
-| Configuration d'EF Core et création de la base (SQLite) | `CatalogDbContext`, `UserDbContext`, migrations `InitialCreate` |
-| Initialisation de la base | `CatalogDbInitializer`, `UserDbInitializer` |
-| Quelques tests unitaires | 33 tests xUnit / Moq |
+| Gestion des clients (slide 17) : ajouter, modifier, exporter | `RepairService` – `/api/clients`, export CSV via `/api/clients/export` |
+| Gestion des réparations (slide 19) : enregistrer, archiver, clôturer | `RepairService` – `/api/reparations`, `/cloturer`, `/archiver` |
+| EF Core avec PostgreSQL (port 5432) | Fournisseur Npgsql, conteneur `docker-compose.yml` |
+| Modifier / ajouter les tests unitaires | 38 nouveaux tests pour RepairService, 71 au total |
 | Injection de dépendances, Logging, Configuration | Voir [Choix techniques](#choix-techniques) |
-| Script de lancement | `start-all.bat` |
+| Modifier l'initialisation de la base et supprimer SQLite | Nouvelles migrations `InitialCreate` pour PostgreSQL, plus aucun package ni fichier SQLite |
+| Service réparation opérationnel | Testé en conditions réelles sur PostgreSQL |
+| Script de lancement | `start-all.bat` démarre aussi PostgreSQL |
 
-Le front est livré **en squelette** : thème personnalisé, menu complet (Accueil, Ordinateurs, Réparations, Ventes, Tableau de bord, Administration, Connexion) et pages indiquant leur version de livraison. Le branchement aux APIs, via `HttpClientFactory` et la Gateway, est prévu en V4. En attendant, les APIs se testent avec Swagger.
+Suite aux retours sur la V1, le code est maintenant commenté et le README indique les membres du groupe.
+
+Le front reste **en squelette**, car le branchement aux APIs est prévu en V4. Les APIs se testent avec Swagger.
 
 ## API REST
 
@@ -95,15 +110,6 @@ Le front est livré **en squelette** : thème personnalisé, menu complet (Accue
 | PUT | `/api/ordinateurs/{id}` | Modification | 200 / 400 / 404 |
 | DELETE | `/api/ordinateurs/{id}` | Suppression | 204 / 404 |
 
-Exemple de corps (POST/PUT) :
-```json
-{
-  "marque": "Dell", "modele": "XPS 13", "processeur": "Intel Core i7",
-  "ramGo": 16, "stockageGo": 512, "type": "Portable", "etat": "Neuf",
-  "prix": 1299.00, "quantiteStock": 5
-}
-```
-
 ### UserService – `/api/utilisateurs`
 | Méthode | Route | Description | Réponses |
 |---|---|---|---|
@@ -111,60 +117,120 @@ Exemple de corps (POST/PUT) :
 | GET | `/api/utilisateurs/{id}` | Détail | 200 / 404 |
 | POST | `/api/utilisateurs` | Création | 201 / 400 / 409 (email déjà utilisé) |
 
-Exemple de corps (POST) :
+### RepairService – `/api/clients`
+| Méthode | Route | Description | Réponses |
+|---|---|---|---|
+| GET | `/api/clients` | Liste des clients | 200 |
+| GET | `/api/clients/{id}` | Détail | 200 / 404 |
+| POST | `/api/clients` | Ajout | 201 / 400 |
+| PUT | `/api/clients/{id}` | Modification | 200 / 400 / 404 |
+| GET | `/api/clients/export` | Export CSV (`clients.csv`, séparateur `;`) | 200 |
+
+Exemple de corps (POST/PUT) :
 ```json
-{ "nom": "Dupont", "prenom": "Jean", "email": "jean.dupont@repairit.fr", "role": "Gestionnaire" }
+{
+  "nom": "Durand", "prenom": "Paul", "telephone": "0656789012",
+  "email": "paul.durand@mail.fr", "adressePostale": "3 place Bellecour, 69002 Lyon"
+}
 ```
+
+### RepairService – `/api/reparations`
+| Méthode | Route | Description | Réponses |
+|---|---|---|---|
+| GET | `/api/reparations` | Réparations en cours (`?archivees=true` pour les archives) | 200 |
+| GET | `/api/reparations/{id}` | Détail | 200 / 404 |
+| POST | `/api/reparations` | Enregistrement (statut `EnAttente`) | 201 / 400 (client inconnu ou données invalides) |
+| PUT | `/api/reparations/{id}/cloturer` | Clôture avec le montant facturé | 200 / 400 (déjà clôturée) / 404 |
+| PUT | `/api/reparations/{id}/archiver` | Archivage | 200 / 400 (pas clôturée ou déjà archivée) / 404 |
+
+Exemples de corps :
+```json
+{ "type": "ChangementSsd", "description": "Disque trop lent", "clientId": 2, "ordinateurId": 5, "utilisateurId": 4 }
+```
+```json
+{ "montant": 89.90 }
+```
+
+Cycle de vie d'une réparation : **enregistrée** (`EnAttente`) → **clôturée** (`Termine`, date de clôture et montant) → **archivée**, ce qui la retire de la liste courante.
 
 ### Services squelettes
 `GET /api/health` sur RepairService (5103), SalesService (5104) et AuthentificationService (5105).
 
 ## Modèles de base de données
 
-Chaque microservice possède **sa propre base**.
+Chaque microservice possède **sa propre base** sur le même serveur PostgreSQL.
 
-### `catalog.db` – table `Ordinateurs`
+### `repairit_catalog` – table `Ordinateurs`
 | Colonne | Type | Contraintes |
 |---|---|---|
-| Id | INTEGER | PK, auto-incrément |
-| Marque | TEXT(50) | obligatoire |
-| Modele | TEXT(100) | obligatoire |
-| Processeur | TEXT(100) | obligatoire |
-| RamGo | INTEGER | 1 – 1024 |
-| StockageGo | INTEGER | 1 – 100000 |
-| Type | TEXT(20) | `Portable`, `Fixe`, `AllInOne`, `Serveur` |
-| Etat | TEXT(20) | `Neuf`, `Reconditionne`, `Occasion` |
-| Prix | DECIMAL(10,2) | ≥ 0 |
-| QuantiteStock | INTEGER | ≥ 0 |
-| DateAjout | DATETIME | UTC, renseignée par le service |
+| Id | integer | PK, auto-incrément |
+| Marque | varchar(50) | obligatoire |
+| Modele | varchar(100) | obligatoire |
+| Processeur | varchar(100) | obligatoire |
+| RamGo | integer | 1 – 1024 |
+| StockageGo | integer | 1 – 100000 |
+| Type | varchar(20) | `Portable`, `Fixe`, `AllInOne`, `Serveur` |
+| Etat | varchar(20) | `Neuf`, `Reconditionne`, `Occasion` |
+| Prix | numeric(10,2) | ≥ 0 |
+| QuantiteStock | integer | ≥ 0 |
+| DateAjout | timestamp with time zone | UTC, renseignée par le service |
 
-### `users.db` – table `Utilisateurs`
+### `repairit_users` – table `Utilisateurs`
 | Colonne | Type | Contraintes |
 |---|---|---|
-| Id | INTEGER | PK, identifiant technique |
-| UserKeycloak | TEXT(100) | `non-configure` par défaut (lien Keycloak en V5) |
-| Nom | TEXT(50) | obligatoire |
-| Prenom | TEXT(50) | obligatoire |
-| Email | TEXT(150) | obligatoire, **unique** |
-| Role | TEXT(20) | `Gestionnaire`, `Administrateur` |
-| EstActif | BOOLEAN | `true` à la création |
-| DateCreation | DATETIME | UTC |
+| Id | integer | PK, identifiant technique |
+| UserKeycloak | varchar(100) | `non-configure` par défaut (lien Keycloak en V5) |
+| Nom | varchar(50) | obligatoire |
+| Prenom | varchar(50) | obligatoire |
+| Email | varchar(150) | obligatoire, **unique** |
+| Role | varchar(20) | `Gestionnaire`, `Administrateur` |
+| EstActif | boolean | `true` à la création |
+| DateCreation | timestamp with time zone | UTC |
 
 Aucun mot de passe n'est stocké : l'authentification sera entièrement déléguée à Keycloak (V5).
+
+### `repairit_repairs` – table `Clients`
+| Colonne | Type | Contraintes |
+|---|---|---|
+| Id | integer | PK, auto-incrément |
+| Nom | varchar(50) | obligatoire |
+| Prenom | varchar(50) | obligatoire |
+| Telephone | varchar(20) | obligatoire |
+| Email | varchar(150) | obligatoire, mis en minuscules |
+| AdressePostale | varchar(250) | obligatoire |
+
+### `repairit_repairs` – table `Reparations`
+| Colonne | Type | Contraintes |
+|---|---|---|
+| Id | integer | PK, auto-incrément |
+| DateDepot | timestamp with time zone | UTC, renseignée à l'enregistrement |
+| DateCloture | timestamp with time zone | vide tant que la réparation n'est pas clôturée |
+| Type | varchar(30) | `Diagnostic`, `ReinstallationWindows`, `NettoyageComplet`, `ChangementEcran`, `ChangementSsd`, `ChangementRam`, `ChangementBatterie`, `SuppressionVirus`, `RecuperationDonnees` |
+| Statut | varchar(20) | `EnAttente`, `Diagnostic`, `EnCours`, `Termine`, `Livre`, `Annule` |
+| Description | varchar(500) | facultative |
+| Montant | numeric(10,2) | fixé à la clôture |
+| EstArchivee | boolean | `false` à l'enregistrement |
+| ClientId | integer | **FK → Clients.Id** (suppression restreinte) |
+| OrdinateurId | integer | identifiant d'un ordinateur du CatalogService |
+| UtilisateurId | integer | identifiant d'un utilisateur du UserService |
 
 ## Choix techniques
 
 - **Une base par microservice** : chaque service est autonome. Ils ne partagent que les modèles de `RepairIT.Shared`.
-- **SQLite en V1**, comme demandé. La chaîne de connexion est dans `appsettings.json` (`ConnectionStrings`), ce qui permettra de passer à PostgreSQL en V2 sans toucher au code métier.
-- **Migrations EF Core** (`Data/Migrations`) appliquées au démarrage par les initialiseurs. Le jeu de démonstration n'est inséré que si la table est vide, et seulement si l'option `Database:SeedOnStartup` est activée.
+- **Clients dans le RepairService** : la V2 demande un service réparation opérationnel. Les clients vivent dans la même base que les réparations, ce qui permet une vraie clé étrangère `Reparations.ClientId → Clients.Id` et le refus d'une réparation pour un client inconnu.
+- **Ordinateur et utilisateur référencés par identifiant** : ils appartiennent à d'autres services et à d'autres bases, donc il n'y a pas de clé étrangère possible. Les appels HTTP entre services pour les vérifier relèvent de l'intégration (V4).
+- **Types et statuts de réparation en énumérations**, avec les valeurs de la slide 19, stockés en texte en base comme en JSON.
+- **Règles métier** : on ne clôture qu'une seule fois, et on n'archive qu'une réparation clôturée. Le service lève une `InvalidOperationException` et le contrôleur la transforme en réponse 400.
+- **PostgreSQL via Docker** : `docker-compose.yml` ne contient que la base, la dockerisation complète étant prévue en V5. Les chaînes de connexion sont dans `appsettings.json` (`ConnectionStrings`).
+- **Migrations EF Core** (`Data/Migrations`) régénérées pour PostgreSQL et appliquées au démarrage par les initialiseurs. Les données de démonstration ne sont insérées que si les tables sont vides et si `Database:SeedOnStartup` est activé.
 - **Injection de dépendances** :
-  - services métier derrière des interfaces (`IOrdinateurService`, `IUtilisateurService`) ;
+  - services métier derrière des interfaces (`IOrdinateurService`, `IUtilisateurService`, `IClientService`, `IReparationService`) ;
   - `DbContext` et initialiseurs enregistrés dans `Program.cs`.
-- **Logging** : `ILogger<T>` dans les contrôleurs, les services et les initialiseurs (création, modification, suppression, identifiant introuvable, email en double). Les niveaux se règlent dans `appsettings.json`.
-- **Configuration** : chaînes de connexion, options de base de données (`DatabaseOptions`), informations des services squelettes (`ServiceInfoOptions`). Toutes sont lues via le pattern Options.
-- **DTO de requête** (`OrdinateurRequest`, `UtilisateurRequest`) : le client ne fournit ni l'identifiant ni les dates. La validation par DataAnnotations renvoie automatiquement 400.
-- **Énumérations en texte**, en JSON comme en base, pour des données lisibles.
-- **Pas d'authentification en V1** : elle est hors périmètre et sera ajoutée en V5 (Keycloak, `[Authorize(Roles = "...")]`).
+- **Logging** : `ILogger<T>` dans les contrôleurs, les services et les initialiseurs (ajout, modification, clôture, archivage, export, identifiant introuvable, refus). Les niveaux se règlent dans `appsettings.json`.
+- **Configuration** : chaînes de connexion, `DatabaseOptions` et `ServiceInfoOptions`, toutes lues via le pattern Options.
+- **DTO de requête** (`ClientRequest`, `ReparationRequest`, `ClotureRequest`, etc.) : le client ne fournit ni l'identifiant, ni les dates, ni le statut. La validation par DataAnnotations renvoie automatiquement 400.
+- **Export CSV** : séparateur `;` et encodage UTF-8 avec BOM pour une ouverture directe dans Excel.
+- **Pas d'authentification** pour l'instant : elle sera ajoutée en V5 (Keycloak).
 
 ## Tests et couverture
 
@@ -172,9 +238,9 @@ Aucun mot de passe n'est stocké : l'authentification sera entièrement délégu
 run-tests.bat
 ```
 
-- **33 tests** xUnit.
-- Les services sont testés avec **EF Core InMemory** : CRUD des ordinateurs, création d'utilisateur, email en double, initialisation de la base.
-- Les contrôleurs sont testés avec des services simulés par **Moq** : codes 200, 201, 204, 404 et 409.
+- **71 tests** xUnit : 20 pour CatalogService, 13 pour UserService et 38 pour RepairService.
+- Les services sont testés avec **EF Core InMemory** : ajout, modification et export des clients, enregistrement, clôture et archivage des réparations, cas refusés, initialisation de la base.
+- Les contrôleurs sont testés avec des services simulés par **Moq** : codes 200, 201, 204, 400, 404 et 409.
 
 Couverture de lignes mesurée par coverlet, sans compter le code généré (migrations, `Program.cs`) :
 
@@ -182,6 +248,7 @@ Couverture de lignes mesurée par coverlet, sans compter le code généré (migr
 |---|---|---|
 | RepairIT.CatalogService | 96,7 % | 83,3 % |
 | RepairIT.UserService | 95,9 % | 83,3 % |
+| RepairIT.RepairService | 90,9 % | 83,3 % |
 | RepairIT.Shared | 100 % | 100 % |
 
 Le front n'est pas testé, conformément à la stratégie de tests du projet.
@@ -190,8 +257,8 @@ Le front n'est pas testé, conformément à la stratégie de tests du projet.
 
 | Version | Contenu | Date de rendu |
 |---|---|---|
-| **V1** | Squelette, CRUD ordinateurs, création des utilisateurs, SQLite | 20/11/2026 |
-| V2 | Clients, réparations, PostgreSQL | 06/12/2026 |
+| V1 | Squelette, CRUD ordinateurs, création des utilisateurs, SQLite | 20/11/2026 |
+| **V2** | Clients, réparations, PostgreSQL | 06/12/2026 |
 | V3 | Ventes, tableau de bord commercial | 20/12/2026 |
 | V4 | Intégration du front, Gateway, tableau de bord | 10/01/2027 |
 | V5 | Keycloak, protection des endpoints, Docker | 24/01/2027 |

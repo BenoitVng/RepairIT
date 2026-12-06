@@ -7,6 +7,24 @@ echo ==========================================
 echo   RepairIT - Lancement de tous les projets
 echo ==========================================
 echo.
+echo Demarrage de PostgreSQL (Docker Desktop doit etre lance)...
+docker compose up -d
+if errorlevel 1 (
+    echo.
+    echo Impossible de demarrer PostgreSQL. Lancez Docker Desktop puis relancez ce script.
+    pause
+    exit /b 1
+)
+echo Attente de PostgreSQL...
+:attente_postgres
+docker exec repairit-postgres pg_isready -U repairit >nul 2>&1
+if errorlevel 1 (
+    timeout /t 2 /nobreak >nul
+    goto attente_postgres
+)
+echo PostgreSQL est pret sur le port 5432.
+
+echo.
 echo Compilation de la solution...
 dotnet build RepairIT.sln --nologo -v q
 if errorlevel 1 (
@@ -42,5 +60,6 @@ echo   UserService            http://localhost:5102/swagger
 echo   RepairService          http://localhost:5103/swagger
 echo   SalesService           http://localhost:5104/swagger
 echo   AuthentificationService http://localhost:5105/swagger
+echo   PostgreSQL             localhost:5432 (utilisateur repairit)
 echo.
 echo Fermez chaque fenetre (ou Ctrl+C) pour arreter un service.
