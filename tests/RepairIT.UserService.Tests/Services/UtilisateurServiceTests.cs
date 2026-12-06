@@ -7,6 +7,7 @@ using RepairIT.UserService.Tests.Outils;
 
 namespace RepairIT.UserService.Tests.Services;
 
+// Tests de la création et de la consultation des utilisateurs avec une base en mémoire
 public class UtilisateurServiceTests
 {
     private static UtilisateurService CreerService(UserDbContext contexte)

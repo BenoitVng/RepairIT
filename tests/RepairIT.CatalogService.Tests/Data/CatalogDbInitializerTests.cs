@@ -6,6 +6,7 @@ using RepairIT.CatalogService.Tests.Outils;
 
 namespace RepairIT.CatalogService.Tests.Data;
 
+// Tests de l'initialisation de la base au démarrage
 public class CatalogDbInitializerTests
 {
     private static CatalogDbInitializer CreerInitialiseur(CatalogDbContext contexte, bool seed)

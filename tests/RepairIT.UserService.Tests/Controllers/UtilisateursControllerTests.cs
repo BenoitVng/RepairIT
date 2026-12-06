@@ -9,6 +9,7 @@ using RepairIT.UserService.Tests.Outils;
 
 namespace RepairIT.UserService.Tests.Controllers;
 
+// Tests du contrôleur, le service est simulé avec Moq pour vérifier seulement les codes HTTP
 public class UtilisateursControllerTests
 {
     private readonly Mock<IUtilisateurService> _service = new();

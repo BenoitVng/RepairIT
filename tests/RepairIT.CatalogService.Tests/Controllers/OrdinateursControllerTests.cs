@@ -9,6 +9,7 @@ using RepairIT.Shared.Models;
 
 namespace RepairIT.CatalogService.Tests.Controllers;
 
+// Tests du contrôleur, le service est simulé avec Moq pour vérifier seulement les codes HTTP
 public class OrdinateursControllerTests
 {
     private readonly Mock<IOrdinateurService> _service = new();

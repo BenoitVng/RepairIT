@@ -5,6 +5,7 @@ using RepairIT.UserService.Data;
 
 namespace RepairIT.UserService.Tests.Outils;
 
+// Méthodes communes aux tests : base en mémoire et requête prête à l'emploi
 public static class ContexteDeTest
 {
     public static UserDbContext CreerContexte()
