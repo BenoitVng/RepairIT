@@ -15,6 +15,7 @@ builder.Services.Configure<DatabaseOptions>(builder.Configuration.GetSection(Dat
 builder.Services.AddDbContext<RepairDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("RepairDb")));
 // Injection de dépendances : un service par requête HTTP
 builder.Services.AddScoped<IClientService, ClientService>();
+builder.Services.AddScoped<IReparationService, ReparationService>();
 builder.Services.AddScoped<RepairDbInitializer>();
 
 var app = builder.Build();
