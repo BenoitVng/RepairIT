@@ -4,6 +4,7 @@ using RepairIT.CatalogService.Configuration;
 
 namespace RepairIT.CatalogService.Data;
 
+// Prépare la base au lancement du service
 public class CatalogDbInitializer
 {
     private readonly CatalogDbContext _context;
@@ -25,6 +26,7 @@ public class CatalogDbInitializer
             _logger.LogInformation("Initialisation des données désactivée par la configuration.");
             return;
         }
+        // On ne remet pas les données de démo si la table contient déjà quelque chose
         if (_context.Ordinateurs.Any())
         {
             _logger.LogInformation("Le catalogue contient déjà des ordinateurs, aucune donnée ajoutée.");
@@ -37,6 +39,7 @@ public class CatalogDbInitializer
 
     private void CreerBase()
     {
+        // Migrate pour PostgreSQL, EnsureCreated pour la base en mémoire des tests
         if (_context.Database.IsRelational())
         {
             _context.Database.Migrate();

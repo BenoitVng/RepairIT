@@ -5,6 +5,7 @@ using RepairIT.Shared.Models;
 
 namespace RepairIT.CatalogService.Services;
 
+// Accès à la base pour les ordinateurs
 public class OrdinateurService : IOrdinateurService
 {
     private readonly CatalogDbContext _context;
@@ -16,6 +17,7 @@ public class OrdinateurService : IOrdinateurService
         _logger = logger;
     }
 
+    // Liste triée par marque puis par modèle
     public async Task<List<Ordinateur>> ListerAsync()
     {
         return await _context.Ordinateurs.AsNoTracking().OrderBy(o => o.Marque).ThenBy(o => o.Modele).ToListAsync();
@@ -26,6 +28,7 @@ public class OrdinateurService : IOrdinateurService
         return await _context.Ordinateurs.FindAsync(id);
     }
 
+    // La date d'ajout est fixée ici, le client ne la fournit pas
     public async Task<Ordinateur> AjouterAsync(OrdinateurRequest request)
     {
         var ordinateur = new Ordinateur { DateAjout = DateTime.UtcNow };
@@ -36,6 +39,7 @@ public class OrdinateurService : IOrdinateurService
         return ordinateur;
     }
 
+    // Renvoie null si l'ordinateur n'existe pas, le contrôleur répond alors 404
     public async Task<Ordinateur?> ModifierAsync(int id, OrdinateurRequest request)
     {
         var ordinateur = await TrouverParIdAsync(id);
@@ -50,6 +54,7 @@ public class OrdinateurService : IOrdinateurService
         return ordinateur;
     }
 
+    // Renvoie false si l'ordinateur n'existe pas
     public async Task<bool> SupprimerAsync(int id)
     {
         var ordinateur = await TrouverParIdAsync(id);
@@ -64,6 +69,7 @@ public class OrdinateurService : IOrdinateurService
         return true;
     }
 
+    // Copie les champs du DTO dans l'entité, utilisé pour l'ajout et la modification
     private static void AppliquerRequest(Ordinateur ordinateur, OrdinateurRequest request)
     {
         ordinateur.Marque = request.Marque.Trim();

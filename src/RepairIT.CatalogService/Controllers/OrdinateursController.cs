@@ -7,6 +7,7 @@ namespace RepairIT.CatalogService.Controllers;
 
 [ApiController]
 [Route("api/ordinateurs")]
+// Routes du CRUD des ordinateurs, la logique est dans OrdinateurService
 public class OrdinateursController : ControllerBase
 {
     private readonly IOrdinateurService _service;
@@ -18,6 +19,7 @@ public class OrdinateursController : ControllerBase
         _logger = logger;
     }
 
+    // Renvoie tout le catalogue
     [HttpGet]
     public async Task<ActionResult<List<Ordinateur>>> Lister()
     {
@@ -25,6 +27,7 @@ public class OrdinateursController : ControllerBase
         return Ok(await _service.ListerAsync());
     }
 
+    // Renvoie un ordinateur, ou 404 s'il n'existe pas
     [HttpGet("{id:int}")]
     public async Task<ActionResult<Ordinateur>> TrouverParId(int id)
     {
@@ -36,6 +39,7 @@ public class OrdinateursController : ControllerBase
         return Ok(ordinateur);
     }
 
+    // Ajoute un ordinateur, la validation du DTO renvoie 400 si un champ est faux
     [HttpPost]
     public async Task<ActionResult<Ordinateur>> Ajouter([FromBody] OrdinateurRequest request)
     {
@@ -43,6 +47,7 @@ public class OrdinateursController : ControllerBase
         return CreatedAtAction(nameof(TrouverParId), new { id = ordinateur.Id }, ordinateur);
     }
 
+    // Modifie un ordinateur existant
     [HttpPut("{id:int}")]
     public async Task<ActionResult<Ordinateur>> Modifier(int id, [FromBody] OrdinateurRequest request)
     {
@@ -54,6 +59,7 @@ public class OrdinateursController : ControllerBase
         return Ok(ordinateur);
     }
 
+    // Supprime un ordinateur, 204 si tout s'est bien passé
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Supprimer(int id)
     {

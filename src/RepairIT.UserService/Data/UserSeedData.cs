@@ -3,6 +3,7 @@ using RepairIT.Shared.Models;
 
 namespace RepairIT.UserService.Data;
 
+// Un administrateur et quatre gestionnaires pour la démo
 public static class UserSeedData
 {
     public static List<Utilisateur> Utilisateurs()

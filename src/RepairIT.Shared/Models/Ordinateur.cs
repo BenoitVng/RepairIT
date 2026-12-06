@@ -2,6 +2,7 @@ using RepairIT.Shared.Enums;
 
 namespace RepairIT.Shared.Models;
 
+// Ordinateur du catalogue, partagé entre les services
 public class Ordinateur
 {
     public int Id { get; set; }

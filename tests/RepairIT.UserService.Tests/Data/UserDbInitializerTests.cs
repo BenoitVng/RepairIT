@@ -7,6 +7,7 @@ using RepairIT.UserService.Tests.Outils;
 
 namespace RepairIT.UserService.Tests.Data;
 
+// Tests de l'initialisation de la base au démarrage
 public class UserDbInitializerTests
 {
     private static UserDbInitializer CreerInitialiseur(UserDbContext contexte, bool seed)

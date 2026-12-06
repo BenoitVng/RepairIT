@@ -5,6 +5,7 @@ using RepairIT.Shared.Enums;
 
 namespace RepairIT.CatalogService.Tests.Outils;
 
+// Méthodes communes aux tests : base en mémoire et requête prête à l'emploi
 public static class ContexteDeTest
 {
     public static CatalogDbContext CreerContexte()

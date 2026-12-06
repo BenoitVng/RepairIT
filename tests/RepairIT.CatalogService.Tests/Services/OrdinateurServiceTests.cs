@@ -5,6 +5,7 @@ using RepairIT.CatalogService.Tests.Outils;
 
 namespace RepairIT.CatalogService.Tests.Services;
 
+// Tests du CRUD des ordinateurs avec une base EF Core en mémoire
 public class OrdinateurServiceTests
 {
     private static OrdinateurService CreerService(CatalogDbContext contexte)
